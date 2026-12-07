@@ -1,0 +1,262 @@
+# 数据库重建脚本（wzh_fullstack）
+
+> 说明：本文件按执行顺序追加记录，仅凭此文件即可在新机器上完整重建数据库。
+> 环境：MySQL 5.7，字符集 utf8mb4。
+
+## 2026-11-23 13:26 · 创建数据库
+
+```sql
+CREATE DATABASE IF NOT EXISTS wzh_fullstack
+  DEFAULT CHARACTER SET utf8mb4
+  COLLATE utf8mb4_general_ci;
+
+USE wzh_fullstack;
+```
+
+## 2026-11-23 13:27 · 创建新闻表 wzh_news 并插入 12 条测试数据
+
+```sql
+DROP TABLE IF EXISTS wzh_news;
+
+CREATE TABLE wzh_news (
+  id           INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  title        VARCHAR(120)  NOT NULL COMMENT '新闻标题',
+  summary      VARCHAR(255)  NOT NULL COMMENT '摘要',
+  content      TEXT          NOT NULL COMMENT '正文',
+  source       VARCHAR(60)   NOT NULL COMMENT '来源媒体',
+  publish_time DATETIME      NOT NULL COMMENT '发布时间',
+  cover_img    VARCHAR(255)  DEFAULT NULL COMMENT '封面图路径',
+  PRIMARY KEY (id),
+  KEY idx_publish_time (publish_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='科技新闻表';
+
+INSERT INTO wzh_news (title, summary, content, source, publish_time, cover_img) VALUES
+('国产大模型开源新版本，推理成本再降四成', '新版本在中文长文本理解上继续提升，同时把单次推理成本压低了约 40%。', '该模型团队公布了最新评测结果：在多个中文长文本基准上超过上一代，并开放了模型权重与推理脚本，开发者可在本地或私有云部署。', '新华社', '2026-11-23 09:20:00', '/images/gallery-1.svg'),
+('我国首条光子芯片中试线通线', '光子芯片中试线完成设备调试，进入小批量流片阶段。', '光子芯片以光信号代替电信号完成部分计算，功耗更低。中试线通线意味着从实验室走向工程化，后续将面向数据中心互联场景供货。', '人民日报', '2026-11-22 20:05:00', '/images/gallery-2.svg'),
+('可重复使用运载火箭完成第十次回收', '同一枚一级火箭第十次成功回收，复用次数刷新国内纪录。', '本次任务将三颗低轨通信卫星送入预定轨道，一级火箭在海面平台精准着陆，箭体结构检查结果良好，将进入下一次复用准备。', '央视新闻', '2026-11-22 15:40:00', '/images/gallery-3.svg'),
+('新型钠离子电池量产线投产', '不依赖锂资源的钠离子电池进入量产阶段，主打储能场景。', '首批产品循环寿命超过 6000 次，低温性能优于磷酸铁锂方案，将优先用于电网侧储能与低速电动车，成本预计再降 15%。', '科技日报', '2026-11-21 11:10:00', '/images/gallery-4.svg'),
+('量子计算云平台开放 200 比特真机', '面向高校与科研机构开放真机机时申请，支持在线提交线路。', '平台提供图形化线路编辑与结果可视化，单次任务最长运行时间提升到 10 分钟，适合教学演示与小规模算法验证。', '中国科学报', '2026-11-20 18:30:00', '/images/gallery-5.svg'),
+('全国一体化算力网新增八个枢纽节点', '算力调度平台上线新节点，跨区域调度时延进一步降低。', '新增节点覆盖西部与中部地区，通过统一调度接口把闲置算力接入平台，中小企业可按需租用，按时长计费。', '经济日报', '2026-11-20 10:00:00', '/images/gallery-6.svg'),
+('脑机接口临床试验完成首例居家使用', '受试者在家庭环境中通过脑机接口完成基础文字输入。', '系统采用非植入式电极帽，配合自适应解码算法，受试者经过两周训练后可稳定完成字符选择，团队下一步将优化佩戴舒适度。', '光明日报', '2026-11-19 16:45:00', '/images/gallery-7.svg'),
+('城市低空物流航线累计飞行突破十万架次', '无人机配送在多个城市形成常态化航线网络。', '航线主要覆盖医院、园区与偏远社区，平均配送时长缩短至 18 分钟，运营方表示将把夜间航线纳入下一阶段测试。', '中国青年报', '2026-11-19 09:15:00', '/images/gallery-8.svg'),
+('医学影像 AI 辅助诊断进入基层医院', '辅助诊断系统在县域医院部署，覆盖肺结节与骨折筛查。', '系统给出可疑区域标注与置信度，最终结论仍由医生签发；试点数据显示阅片时间平均缩短三成。', '健康报', '2026-11-18 14:20:00', '/images/gallery-1.svg'),
+('开源操作系统新版本支持全场景协同', '新版本打通手机、平板与车机，跨设备拖拽文件更顺畅。', '版本重点优化了分布式软总线，设备发现速度提升明显，同时开放了部分系统能力接口，方便开发者适配第三方硬件。', 'IT之家', '2026-11-17 19:05:00', '/images/gallery-2.svg'),
+('固态电池装车测试里程突破五万公里', '样车在高温与高寒环境下完成长里程测试。', '测试车辆覆盖城市通勤与高速工况，电池包容量保持率仍在 92% 以上，量产时间表取决于成本下降速度。', '第一财经', '2026-11-17 08:40:00', '/images/gallery-3.svg'),
+('国产工业软件在航空制造环节规模化应用', '结构设计与仿真软件在多个型号研制中替代进口方案。', '应用覆盖机体结构建模、强度仿真与工艺规划，工程师反馈求解速度与精度满足型号要求，后续将扩展到更多零部件供应商。', '工信微报', '2026-11-16 17:30:00', '/images/gallery-4.svg');
+```
+
+## 2026-11-23 13:28 · 创建图文表 wzh_gallery 并插入 8 条测试数据
+
+```sql
+DROP TABLE IF EXISTS wzh_gallery;
+
+CREATE TABLE wzh_gallery (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  title       VARCHAR(100) NOT NULL COMMENT '标题',
+  description VARCHAR(255) NOT NULL COMMENT '描述',
+  img_url     VARCHAR(255) NOT NULL COMMENT '图片地址',
+  category    VARCHAR(40)  NOT NULL COMMENT '分类',
+  create_time DATETIME     NOT NULL COMMENT '创建时间',
+  PRIMARY KEY (id),
+  KEY idx_create_time (create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='图文列表';
+
+INSERT INTO wzh_gallery (title, description, img_url, category, create_time) VALUES
+('光子芯片晶圆', '以光互连替代部分电互连，功耗更低，适合数据中心内部高速传输。', '/images/gallery-1.svg', '芯片', '2026-11-23 10:00:00'),
+('低轨通信卫星', '面向偏远地区提供宽带接入，与地面 5G 网络形成互补。', '/images/gallery-2.svg', '航天', '2026-11-22 18:20:00'),
+('可复用火箭一级', '垂直回收后经检测可再次执行任务，显著降低单位载荷成本。', '/images/gallery-3.svg', '航天', '2026-11-22 09:40:00'),
+('钠离子储能电站', '不依赖锂资源，循环寿命长，适合电网侧削峰填谷。', '/images/gallery-4.svg', '能源', '2026-11-21 15:10:00'),
+('量子计算真机', '超导量子比特在极低温环境下运行，面向教学与算法验证开放。', '/images/gallery-5.svg', '计算', '2026-11-20 13:25:00'),
+('一体化算力调度中心', '把分散的算力资源统一编排，按需分配给中小企业与科研团队。', '/images/gallery-6.svg', '计算', '2026-11-20 08:30:00'),
+('非植入式脑机接口', '电极帽采集脑电信号，算法实时解码，帮助受试者完成文字输入。', '/images/gallery-7.svg', '医疗', '2026-11-19 17:00:00'),
+('城市低空物流无人机', '在固定航线上自动飞行，把药品与急件送到社区与园区。', '/images/gallery-8.svg', '物流', '2026-11-19 09:45:00');
+```
+
+## 2026-11-23 13:28 · 验收查询
+
+```sql
+SELECT COUNT(*) AS news_count FROM wzh_news;
+SELECT COUNT(*) AS gallery_count FROM wzh_gallery;
+SELECT id, title, publish_time FROM wzh_news ORDER BY publish_time DESC LIMIT 3;
+```
+
+## 2026-11-23 14:20 · 统一改为 wzh_ 前缀（数据库迁移）
+
+说明：原库 `wy_fullstack` 中的 `wy_news`、`wy_gallery` 已原样复制到新库 `wzh_fullstack` 的 `wzh_news`、`wzh_gallery`（旧库保留作备份，未删除）。之后所有代码、`backend/.env` 的 `DB_NAME` 均指向 `wzh_fullstack`。
+
+```sql
+-- 建新库（字符集与旧库一致）
+CREATE DATABASE IF NOT EXISTS wzh_fullstack DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci;
+
+-- 复制表结构（含索引）并搬数据，等同于表名去 wy_ 改 wzh_
+DROP TABLE IF EXISTS wzh_fullstack.wzh_news;
+CREATE TABLE wzh_fullstack.wzh_news LIKE wy_fullstack.wy_news;
+INSERT INTO wzh_fullstack.wzh_news SELECT * FROM wy_fullstack.wy_news;
+
+DROP TABLE IF EXISTS wzh_fullstack.wzh_gallery;
+CREATE TABLE wzh_fullstack.wzh_gallery LIKE wy_fullstack.wy_gallery;
+INSERT INTO wzh_fullstack.wzh_gallery SELECT * FROM wy_fullstack.wy_gallery;
+
+-- 验收
+SELECT 'news' AS t, COUNT(*) AS c FROM wzh_fullstack.wzh_news
+UNION ALL SELECT 'gallery', COUNT(*) FROM wzh_fullstack.wzh_gallery;
+```
+
+## 2026-12-02 08:15 · 新增背单词模块 6 张表并导入种子数据
+
+说明：建表 SQL 全文见 `backend/wzh_wb_schema.sql`，种子数据 SQL 全文见 `backend/wzh_wb_seed.sql`（由 `backend/tools/wzh_gen_wb_seed.js` 读取 `1/项目/data/words.json` 与 `wordbooks.json` 生成）。重建顺序：先执行 schema，再执行 seed。
+
+6 张表：
+
+| 表名 | 用途 | 关键字段/索引 |
+| --- | --- | --- |
+| `wzh_wb_category` | 词书分类 | `id` 主键、`sort` 排序 |
+| `wzh_wb_book` | 词书 | `id` 主键、`category_id` 关联分类 |
+| `wzh_wb_word` | 单词 | `id` 主键、`book_id` 关联词书，`pos/derivatives/examples` 存 JSON 字符串 |
+| `wzh_wb_user` | 用户 | 自增 `id`、`username` 唯一、`password_hash` 存 `salt:hash`、`role` |
+| `wzh_wb_token` | 登录令牌 | 自增 `id`、`token` 唯一、`expires_at`（7 天） |
+| `wzh_wb_favorite` | 收藏 | 自增 `id`、唯一键 `uk_user_word(user_id, word_id)` |
+
+建表要点（完整版见 schema 文件）：
+
+```sql
+CREATE TABLE wzh_wb_category (
+  id VARCHAR(32) PRIMARY KEY,
+  name VARCHAR(64) NOT NULL,
+  sort INT DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE wzh_wb_book (
+  id VARCHAR(32) PRIMARY KEY,
+  category_id VARCHAR(32),
+  name VARCHAR(64) NOT NULL,
+  level VARCHAR(32),
+  cover VARCHAR(255),
+  total_words INT DEFAULT 0,
+  learned INT DEFAULT 0,
+  progress INT DEFAULT 0,
+  rating DECIMAL(3,1) DEFAULT 0,
+  users INT DEFAULT 0,
+  tags VARCHAR(255),
+  description TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE wzh_wb_word (
+  id VARCHAR(32) PRIMARY KEY,
+  book_id VARCHAR(32),
+  word VARCHAR(64) NOT NULL,
+  phonetic_uk VARCHAR(64),
+  phonetic_us VARCHAR(64),
+  pos VARCHAR(32),
+  meaning VARCHAR(255),
+  meaning_short VARCHAR(64),
+  root VARCHAR(128),
+  derivatives TEXT,
+  examples TEXT,
+  frequency INT DEFAULT 0,
+  difficulty INT DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE wzh_wb_user (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(32) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  nickname VARCHAR(32),
+  avatar VARCHAR(255),
+  role VARCHAR(16) DEFAULT 'user',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE wzh_wb_token (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  token VARCHAR(64) NOT NULL UNIQUE,
+  expires_at DATETIME NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE wzh_wb_favorite (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  word_id VARCHAR(32) NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_user_word (user_id, word_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+种子数据要点（完整 INSERT 见 seed 文件）：
+
+- 分类 4 条、词书 7 条、单词 41 条（words.json 全量）、用户 2 条、演示收藏 4 条。
+- 词书封面统一为 `images/word/cover-{id}.svg`，本地无图时由前端 CSS 渐变兜底。
+- 单词的 `pos/derivatives/examples` 入库前 `JSON.stringify`，读取时再解析为数组。
+- 种子账号密码用 Node `crypto.scryptSync` 真实生成：`admin / 123456`（管理员）、`demo / 123456`（普通用户）。
+- 演示收藏使用 `DATE_SUB(NOW(), INTERVAL n DAY)`，保证后台「近 7 天收藏」折线图始终有数据。
+- SQL 字符串统一做单引号双写与反斜杠转义，避免中文释义、JSON 内容导致语法错误。
+
+```sql
+TRUNCATE TABLE wzh_wb_favorite;
+TRUNCATE TABLE wzh_wb_token;
+TRUNCATE TABLE wzh_wb_word;
+TRUNCATE TABLE wzh_wb_book;
+TRUNCATE TABLE wzh_wb_user;
+TRUNCATE TABLE wzh_wb_category;
+
+INSERT INTO wzh_wb_user (id, username, password_hash, nickname, avatar, role) VALUES
+(1, 'admin', '<scrypt salt:hash>', '管理员', NULL, 'admin'),
+(2, 'demo', '<scrypt salt:hash>', '王子涵', NULL, 'user');
+
+INSERT INTO wzh_wb_favorite (user_id, word_id, created_at) VALUES
+(2, 'w001', DATE_SUB(NOW(), INTERVAL 0 DAY)),
+(2, 'w002', DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(2, 'w003', DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(2, 'w004', DATE_SUB(NOW(), INTERVAL 3 DAY));
+```
+
+验收查询（seed 文件末尾已附带）：
+
+```sql
+SELECT 'category' AS wzh_table, COUNT(*) AS wzh_count FROM wzh_wb_category
+UNION ALL SELECT 'book', COUNT(*) FROM wzh_wb_book
+UNION ALL SELECT 'word', COUNT(*) FROM wzh_wb_word
+UNION ALL SELECT 'user', COUNT(*) FROM wzh_wb_user
+UNION ALL SELECT 'favorite', COUNT(*) FROM wzh_wb_favorite;
+```
+
+## 2026-12-02 08:57 · 扩充词库：11 本词书各补到至少 15 个单词
+
+说明：由 `backend/tools/wzh_gen_more_words.js` 调用硅基流动大模型分批生成常见英语单词（每批 60 个，temperature 0.3、max_tokens 8000），与库内已有单词去重后，按顺序轮询分配到 11 本词书，使每本至少 15 个。本次新增 **104** 个单词（id `w2001`–`w2104`），数据库单词总数由 61 增至 **165**。
+
+**重建顺序：`wzh_wb_schema.sql` → `wzh_wb_seed.sql` → `wzh_wb_seed_extra.sql`。** 前两个文件负责建表与基础种子数据，第三个文件是本次扩充的 104 个单词（完整 INSERT 见 `backend/wzh_wb_seed_extra.sql`）。
+
+各词书当前单词数（扩充后）：
+
+| book_id | 数量 |
+| --- | --- |
+| zhongkao / gaokao / cet4 / cet6 / kaoyan / tem4 / ielts / toefl / gre / daily / business | 各 15 |
+
+写入方式：脚本使用参数化 `INSERT` 直接写库，`pos`、`derivatives`、`examples` 均 `JSON.stringify` 后存入 TEXT 字段；同时把同样的插入语句写进 `wzh_wb_seed_extra.sql`，SQL 字符串已做反斜杠与单引号转义。
+
+SQL 片段（完整版见 seed_extra 文件）：
+
+```sql
+SET NAMES utf8mb4;
+USE wzh_fullstack;
+
+INSERT INTO wzh_wb_word
+  (id, book_id, word, phonetic_uk, phonetic_us, pos, meaning, meaning_short, root, derivatives, examples, difficulty)
+VALUES
+('w2001', 'business', 'breakfast', 'ˈbrekfəst', 'ˈbrekfəst', '["n"]', '早餐；早饭', '早餐', 'break（打破）+ fast（禁食）→打破禁食', '["breakfasts 早餐（复数）","breakfasted 吃早餐（过去式）"]', '[{"en":"I usually have eggs for breakfast.","cn":"我早餐通常吃鸡蛋。"}]', 1);
+```
+
+验收查询（seed_extra 文件末尾附带）：
+
+```sql
+SELECT book_id, COUNT(*) AS wzh_count FROM wzh_wb_word GROUP BY book_id ORDER BY book_id;
+SELECT COUNT(*) AS wzh_total FROM wzh_wb_word;
+```
+
+
+
